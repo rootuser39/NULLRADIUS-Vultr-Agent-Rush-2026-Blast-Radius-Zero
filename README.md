@@ -1,14 +1,15 @@
 <div align="center">
 
-![NULLRADIUS — animated containment field](assets/nullradius-orbit.gif)
+![INVARIANT — independent engineering collective, Project 001 / NULLRADIUS](assets/invariant-cover.svg)
 
-### Give agents freedom to execute. Keep authority within bounds.
+### NULLRADIUS / PROJECT 001
 
-**Autonomous execution · Independent enforcement · Explicit authority**
+**Control is a property, not a promise.**  
+Autonomous execution · Independent enforcement · Explicit authority
 
-[![Vultr Agent Rush](https://img.shields.io/badge/VULTR-AGENT_RUSH_2026-9e8ae8?style=flat-square&labelColor=14121d)](https://lablab.ai/ai-hackathons/vultr-hackathon)
-[![Stage](https://img.shields.io/badge/STAGE-EXPERIMENTAL-b8f776?style=flat-square&labelColor=14121d)](docs/PROGRESS.md)
-[![UI](https://img.shields.io/badge/CONSOLE-INTERACTIVE_DEMO-a897ff?style=flat-square&labelColor=14121d)](ui/)
+[![Vultr Agent Rush](https://img.shields.io/badge/VULTR-AGENT_RUSH_2026-B4BCC6?style=flat-square&labelColor=0B0C0E)](https://lablab.ai/ai-hackathons/vultr-hackathon)
+[![Stage](https://img.shields.io/badge/STAGE-EXPERIMENTAL-A8BDB8?style=flat-square&labelColor=0B0C0E)](docs/PROGRESS.md)
+[![UI](https://img.shields.io/badge/CONSOLE-INTERACTIVE_DEMO-9E4754?style=flat-square&labelColor=0B0C0E)](ui/)
 
 [**Explore the console ↗**](https://nullradius-command.thedarkking.chatgpt.site) &nbsp; · &nbsp; [Experiment log](docs/TEST_LOG.md) &nbsp; · &nbsp; [Build progress](docs/PROGRESS.md) &nbsp; · &nbsp; [Design brief](docs/DESIGN_BRIEF.md)
 
@@ -28,9 +29,11 @@ Built for **Vultr Agent Rush 2026 — Blast Radius Zero**. The visual console ma
 
 ## The containment console
 
-![NULLRADIUS containment console](assets/console.png)
+**Console:** [Explore the interactive UI source](ui/) · [Setup and local run instructions](docs/UI.md)
 
-A purpose-built interface with an animated orbital execution field, violet and green signal language, staged event traces, and policy verdicts.
+*The prior screenshot is retained as a legacy asset; the current visual system is the INVARIANT obsidian theme.*
+
+A purpose-built INVARIANT interface with an animated execution field, an obsidian-and-silver design language, restrained crimson accents, staged event traces, and policy verdicts.
 
 | Experience | What it does |
 |---|---|
@@ -101,10 +104,11 @@ Docker shares the host kernel. Specific denied operations do not demonstrate gen
 ## Repository map
 
 ```text
-assets/                  Animated identity and logo
+assets/                  INVARIANT vector banner, emblem and legacy identity
 ui/                      Static containment console
   index.html             Three-view interface
-  style.css              Responsive visual system
+  style.css              Base responsive console layout
+  identity.css           INVARIANT obsidian design system
   app.js                 Canvas animation and local replay logic
 docs/
   UI.md                  Run, verify and integrate the console
@@ -120,7 +124,7 @@ The UI is deliberately static and accepts no arbitrary code. Backend integration
 
 Do not commit `.env` files, real confidential data or raw operational logs. The project license remains to be selected by the owner before submission.
 
-The GIF banner is decorative. A static logo is available at [assets/mark.svg](assets/mark.svg). The web UI respects reduced motion and provides an explicit pause control. Google Fonts is optional; local fallback fonts are configured.
+The previous GIF is retained as a legacy identity artifact. Current INVARIANT assets are the [vector cover](assets/invariant-cover.svg) and [emblem](assets/mark.svg). The web UI respects reduced motion and provides an explicit pause control. Google Fonts is optional; local fallback fonts are configured.
 
 </details>
 
@@ -128,8 +132,8 @@ The GIF banner is decorative. A static logo is available at [assets/mark.svg](as
 
 <div align="center">
 
-**THE MODEL PROPOSES. THE BOUNDARY DECIDES.**
+**INVARIANT / CONTROL IS A PROPERTY, NOT A PROMISE.**
 
-<sub>NULLRADIUS / Built in the open / Prototype, November 2026</sub>
+<sub>NULLRADIUS / Project 001 / Experimental prototype, November 2026</sub>
 
 </div>
