@@ -1,56 +1,133 @@
-# NULLRADIUS
+<div align="center">
 
-**Autonomous execution. Independently enforced authority.**
+![NULLRADIUS — animated containment field](assets/nullradius-orbit.gif)
 
-Prototype for **Vultr Agent Rush 2026 — Blast Radius Zero**.
+### Give agents freedom to execute. Keep authority within bounds.
 
-> **Development status (5 November 2026):** An initial AI-generated Python execution prototype has been tested on a Vultr VM, and two specific container restrictions have been verified. The deployed agent source code has **not yet been pushed** to this repository. This is **not** a production-grade sandbox or a publicly deployed service.
+**Autonomous execution · Independent enforcement · Explicit authority**
 
-## Why NULLRADIUS?
+[![Vultr Agent Rush](https://img.shields.io/badge/VULTR-AGENT_RUSH_2026-9e8ae8?style=flat-square&labelColor=14121d)](https://lablab.ai/ai-hackathons/vultr-hackathon)
+[![Stage](https://img.shields.io/badge/STAGE-EXPERIMENTAL-b8f776?style=flat-square&labelColor=14121d)](docs/PROGRESS.md)
+[![UI](https://img.shields.io/badge/CONSOLE-INTERACTIVE_DEMO-a897ff?style=flat-square&labelColor=14121d)](ui/)
 
-AI agents can gain tremendous usefulness when they are allowed to execute work rather than merely suggest it. But broad, implicit authority creates unacceptable failure modes: unintended disclosure, prompt-injection-driven tool use, persistent processes, and damaging external side effects.
+[**Explore the console ↗**](https://nullradius-command.thedarkking.chatgpt.site) &nbsp; · &nbsp; [Experiment log](docs/TEST_LOG.md) &nbsp; · &nbsp; [Build progress](docs/PROGRESS.md) &nbsp; · &nbsp; [Design brief](docs/DESIGN_BRIEF.md)
 
-NULLRADIUS is exploring a different tradeoff: **maximum useful autonomy within explicit, independent authority boundaries.**
+<sub>The hosted preview is owner-private. Anyone can run the committed UI locally using the instructions below.</sub>
 
-- **Worker agent:** completes tasks and produces code using Vultr Serverless Inference.
-- **Execution boundary:** restricts code execution and resources; a more robust lifecycle and isolation design is still required.
-- **Delegated authority (planned):** signed, limited, time-bound permissions for consequential operations.
-- **Overseer (planned):** analyzes activity and alerts operators, without replacing independent policy enforcement.
-- **Evidence (planned):** redacted execution events, policy decisions, test outcomes, and recoverable checkpoints.
+</div>
 
-## Current findings
+---
 
-| Item | Result |
+## Unleash the agent. Contain the radius.
+
+Agents become useful when they can act. NULLRADIUS explores how to give them that freedom while infrastructure independently restricts what they can access, change, and disclose.
+
+Built for **Vultr Agent Rush 2026 — Blast Radius Zero**. The visual console makes the idea tangible: an agent operates inside an explicit boundary; attempted actions produce visible policy outcomes.
+
+> **Current reality:** an early VM execution prototype and two limited manual container restriction tests. The console is a **local simulation**, with no model, VM, Docker daemon, or enforcement service connected. The deployed `agent.py` has not yet been committed. This is an experimental project, not a production sandbox.
+
+## The containment console
+
+A purpose-built interface with an animated orbital execution field, violet and green signal language, staged event traces, and policy verdicts.
+
+| Experience | What it does |
 |---|---|
-| Vultr inference API | Successfully returned `NULLRADIUS INFERENCE ONLINE` using `deepseek-v4.1-flash-1017` |
-| Agent task (reported timing) | 2.127 seconds end-to-end wall clock for the prime-number task, including remote inference and Docker execution |
-| T-001: network boundary | `--network none` blocked a connection attempt: `[Errno 101] Network unreachable` |
-| T-002: read-only root filesystem | `--read-only` blocked a write attempt: `[Errno 30] Read-only file system` |
-| T-003: host file visibility | Not tested yet |
-| Sandboxed task cleanup after timeout | Not implemented yet |
-| Signed delegated authorization | Not implemented yet |
-| Public web application | Not deployed yet |
+| **Execution field** | Canvas-rendered rings, orbiting particles, execution activity and denial pulses |
+| **Scenario control** | Replay legitimate computation, unauthorized egress, and a protected filesystem write |
+| **Event stream** | Follow the intent, policy evaluation, simulated boundary response and result |
+| **Trace export** | Download the current replay as JSON, explicitly labeled `SIMULATION` |
+| **Architecture** | Inspect component responsibilities and implementation status |
+| **Evidence** | Separate manual findings from planned work and illustrative behavior |
+| **Motion controls** | Pause animation; respects the system's reduced-motion preference |
 
-These are **limited manual observations**, not a claim of comprehensive protection. Docker containers share the host kernel, and a root-run Docker daemon has significant privileges.
+**Run it locally — no build, dependencies, API keys, or cloud account required:**
 
-## Project records
+```bash
+python3 -m http.server 8080 --directory ui
+```
 
-- [Development progress and prioritized backlog](docs/PROGRESS.md)
-- [Security experiment log](docs/TEST_LOG.md)
-- [Design brief: autonomy, stewardship, and delegated authorization](docs/DESIGN_BRIEF.md)
+Open **http://localhost:8080**. See [UI setup and integration notes](docs/UI.md).
 
-## Immediate execution plan
+## The system we're building
 
-1. Verify host-file isolation with a synthetic canary.
-2. Implement reliable container teardown under success, failure, and timeout.
-3. Commit and review the server-side agent prototype without credentials.
-4. Add an audit journal and independently verified scoped permissions.
-5. Deploy a real public web application on Vultr, record containment evidence, and complete the competition submission.
+```mermaid
+flowchart TD
+    Task["Task intent"] --> Worker["Worker agent"]
+    Worker --> Boundary["Independent execution boundary"]
+    Boundary --> Local["Restricted local work"]
+    Boundary --> Gateway["Scoped capability gateway · planned"]
+    Gateway --> External["Authorized external operation"]
+    Boundary -.-> Journal["Evidence journal · planned"]
+    Gateway -.-> Journal
+```
 
-## Security and contribution notes
+| Layer | Responsibility | State |
+|---|---|---|
+| Worker | Generate and execute useful task code using Vultr inference | VM prototype reported; source sync pending |
+| Boundary | Restrict network, filesystem, privileges and resources | Two specific manual restrictions observed/reported |
+| Capability gateway | Verify actor, action, resource, recipient, signature and expiry | Planned |
+| Evidence journal | Record redacted decisions and results with integrity protection | Planned; UI provides simulated export only |
+| Overseer | Explain activity and flag anomalies without bypassing policy | Planned |
 
-**Never commit** API keys, private SSH keys, `.env` secrets, customer data, or unredacted operational logs. Avoid exposing Docker or agent execution interfaces directly to the internet.
+## Evidence, without inflated claims
 
-Project license and contributor instructions will be added before submission. Do not treat this prototype as a hardened solution for executing arbitrary third-party code.
+| Experiment | Recorded result | Evidence quality |
+|---|---|---|
+| T–001 / Network egress | `Errno 101: Network unreachable` | User terminal screenshot |
+| T–002 / Read-only root | `Errno 30: Read-only file system` | User-reported output |
+| T–003 / Host canary | Pending | No result yet |
+| T–004 / Forced teardown | Pending implementation | No result yet |
+| T–005 / Scoped authorization | Pending implementation | No result yet |
 
-**Competition:** [Vultr Agent Rush on LabLab](https://lablab.ai/ai-hackathons/vultr-hackathon)
+The prime-number task was reported at **2.127 seconds end-to-end wall time**, including remote inference and Docker execution. This is one manual observation, not an inference latency benchmark.
+
+Docker shares the host kernel. Specific denied operations do not demonstrate general escape resistance. See the [full experiment log and limitations](docs/TEST_LOG.md).
+
+## Build sequence
+
+- [x] Deploy Vultr VM and verify inference response
+- [x] Observe network and filesystem restrictions
+- [x] Commit project records
+- [x] Build animated console and local scenario replays
+- [ ] Sync and review the deployed agent source
+- [ ] Verify synthetic host-file isolation
+- [ ] Implement deterministic timeout and forced container cleanup
+- [ ] Connect the UI through an authenticated controller
+- [ ] Add event integrity and scoped authorization
+- [ ] Deploy the working demonstration on Vultr
+
+## Repository map
+
+```text
+assets/                  Animated identity and logo
+ui/                      Static containment console
+  index.html             Three-view interface
+  style.css              Responsive visual system
+  app.js                 Canvas animation and local replay logic
+docs/
+  UI.md                  Run, verify and integrate the console
+  PROGRESS.md            VM build state and next actions
+  TEST_LOG.md            Manual security observations
+  DESIGN_BRIEF.md        Threat boundaries and proposed architecture
+```
+
+<details>
+<summary><strong>Development and security notes</strong></summary>
+
+The UI is deliberately static and accepts no arbitrary code. Backend integration needs authentication, a restricted controller API, resource and concurrency bounds, deterministic container cleanup, and redacted events. Never place API keys, SSH keys, Docker socket access or inference credentials in the browser.
+
+Do not commit `.env` files, real confidential data or raw operational logs. The project license remains to be selected by the owner before submission.
+
+The GIF banner is decorative. A static logo is available at [assets/mark.svg](assets/mark.svg). The web UI respects reduced motion and provides an explicit pause control. Google Fonts is optional; local fallback fonts are configured.
+
+</details>
+
+---
+
+<div align="center">
+
+**THE MODEL PROPOSES. THE BOUNDARY DECIDES.**
+
+<sub>NULLRADIUS / Built in the open / Prototype, November 2026</sub>
+
+</div>
