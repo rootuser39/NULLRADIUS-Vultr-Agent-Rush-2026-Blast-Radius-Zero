@@ -42,3 +42,11 @@ python3 -m http.server 8080 --bind 127.0.0.1 --directory ui
 ```
 
 Visit http://127.0.0.1:8080. Confirm the console, architecture and evidence navigation, scenario replays, export, and animation pause.
+
+## Motion identity
+
+The README hero is a self-contained **SMIL-animated SVG** with a crisp vector static frame: a slow ring tracer (12 seconds), subdued wordmark light pass (13 seconds), restrained base-line signal (16 seconds) and tiny node pulse (6 seconds). It uses no scripts, external font loads or remote assets.
+
+A separate `assets/invariant-cover-static.svg` retains the exact prior design and is selected via the README `<picture>` media query when visitors prefer reduced motion. GitHub rendering and animation support can vary by view/browser; inspect the rendered README rather than assuming the GitHub file viewer will animate SVGs.
+
+The console uses tiny CSS animations on the stationary brand mark, header wordmark and core emblem. The existing **Pause motion** button now pauses these CSS animations as well as the canvas, while the OS reduced-motion preference disables them.
