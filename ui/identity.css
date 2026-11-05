@@ -89,3 +89,17 @@ footer{color:#858C96;border-top:1px solid #22252A;margin-top:22px}
 @media(max-width:1050px){.wordmark{gap:7px;font-size:11px}.wordmark .wordmark-name{font-size:11px}.intro{margin-top:22px}}
 @media(max-width:760px){header{border-bottom-color:#30343B}.wordmark{font-size:11px;gap:7px}.wordmark .wordmark-name{font-size:10px}.intro{align-items:flex-start;gap:8px}h1{font-size:clamp(41px,10vw,58px)}.visual-panel{min-height:370px}.control-panel{border-left:0;border-top-color:#35383E}.repo{font-size:10px}.scenario:hover{transform:none}.core-emblem{width:67px;height:67px}}
 @media(prefers-reduced-motion:reduce){.scenario:hover,.primary:active{transform:none}}
+
+/* Quiet kinetic identity. These motions are decorative, never status indicators. */
+.mark{position:relative;isolation:isolate}
+.mark::after{content:"";position:absolute;inset:-2px;pointer-events:none;border:1px solid transparent;animation:inv-border-breath 12s ease-in-out infinite}
+.mark img{animation:inv-mark-sheen 12s ease-in-out infinite}
+.wordmark-project{position:relative}
+.wordmark-project::after{content:"";height:1px;width:34%;position:absolute;left:0;bottom:-8px;opacity:0;background:linear-gradient(90deg,transparent,#A33444,transparent);animation:inv-type-trace 13s ease-in-out infinite}
+.core-emblem{animation:inv-core-flicker 9s ease-in-out infinite}
+@keyframes inv-border-breath{0%,13%,58%,100%{border-color:transparent;box-shadow:none}32%,36%{border-color:#7D3B46;box-shadow:0 0 14px #7D3B4618}}
+@keyframes inv-mark-sheen{0%,20%,65%,100%{filter:brightness(1)}34%{filter:brightness(1.25)}}
+@keyframes inv-type-trace{0%,18%,68%,100%{opacity:0;transform:translateX(0)}38%{opacity:.85;transform:translateX(150%)}60%{opacity:0;transform:translateX(220%)}}
+@keyframes inv-core-flicker{0%,19%,67%,100%{filter:drop-shadow(0 0 10px #9b485322) brightness(1)}38%{filter:drop-shadow(0 0 16px #A3344440) brightness(1.15)}}
+.motion-paused .mark::after,.motion-paused .mark img,.motion-paused .wordmark-project::after,.motion-paused .core-emblem{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){.mark::after,.mark img,.wordmark-project::after,.core-emblem{animation:none!important}}
