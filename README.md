@@ -28,6 +28,8 @@ Built for **Vultr Agent Rush 2026 — Blast Radius Zero**. The visual console ma
 
 ## The containment console
 
+![NULLRADIUS containment console](assets/console.png)
+
 A purpose-built interface with an animated orbital execution field, violet and green signal language, staged event traces, and policy verdicts.
 
 | Experience | What it does |
