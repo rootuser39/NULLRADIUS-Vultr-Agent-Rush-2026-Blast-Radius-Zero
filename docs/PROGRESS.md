@@ -44,7 +44,7 @@ The earlier `69.316 s` wall-time measurement was interactive and included time s
 - [ ] Build and deploy public web frontend + Vultr-hosted controller.
 - [ ] Record demo including a successful legitimate operation and denied attempted data movement.
 - [ ] Prepare slides, license, README, and final submission; verify event-specific rule details and cutoff.
-- [ ] **Make repository public:** as checked on 2026-11-05, GitHub currently reports `visibility: private`.
+- [x] **Make repository public:** verified through GitHub on 2026-11-05 (`visibility: public`).
 
 ## Engineering caveat
 
