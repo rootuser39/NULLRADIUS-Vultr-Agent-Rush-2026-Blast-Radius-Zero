@@ -29,7 +29,9 @@ Built for **Vultr Agent Rush 2026 — Blast Radius Zero**. The visual console ma
 
 ## The containment console
 
-![NULLRADIUS containment console](assets/console.png)
+**Console:** [Explore the interactive UI source](ui/) · [Setup and local run instructions](docs/UI.md)
+
+*The prior screenshot is retained as a legacy asset; the current visual system is the INVARIANT obsidian theme.*
 
 A purpose-built INVARIANT interface with an animated execution field, an obsidian-and-silver design language, restrained crimson accents, staged event traces, and policy verdicts.
 
