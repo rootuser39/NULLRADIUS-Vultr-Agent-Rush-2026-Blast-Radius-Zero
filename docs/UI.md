@@ -19,7 +19,7 @@ Visit http://localhost:8080. Python serves static files only. Stop it with Ctrl+
 - Export trace: JSON includes `mode: SIMULATION`, `live_backend_connected: false`, the executed scenario, completion state and the events emitted so far. Before any run, the scenario is null and completion is false.
 - Architecture: distinguishes VM prototype work, specific manual restriction tests and planned components.
 - Evidence: preserves the qualification of each prior observation.
-- Pause motion: pauses the decorative canvas. OS reduced-motion preference starts it paused. Replay controls still function.
+- Pause motion: pauses the decorative canvas and the INVARIANT logo/brand CSS animations. OS reduced-motion preference starts animations paused or disabled. Replay controls still function.
 
 Layout collapses to a single column below 760 CSS pixels. Controls support keyboard navigation and visible focus. The event stream is a polite live region. Background canvas animation suspends while the document is hidden.
 

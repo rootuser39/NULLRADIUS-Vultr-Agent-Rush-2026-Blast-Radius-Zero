@@ -1,15 +1,18 @@
 <div align="center">
 
-![INVARIANT — independent engineering collective, Project 001 / NULLRADIUS](assets/invariant-cover.svg)
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="assets/invariant-cover-static.svg">
+  <img src="assets/invariant-cover.svg" alt="INVARIANT engineering collective. An animated silver emblem, crimson precision tracer and restrained wordmark shimmer. Project 001: NULLRADIUS.">
+</picture>
 
 ### NULLRADIUS / PROJECT 001
 
 **Control is a property, not a promise.**  
 Autonomous execution · Independent enforcement · Explicit authority
 
-[![Vultr Agent Rush](https://img.shields.io/badge/VULTR-AGENT_RUSH_2026-B4BCC6?style=flat-square&labelColor=0B0C0E)](https://lablab.ai/ai-hackathons/vultr-hackathon)
-[![Stage](https://img.shields.io/badge/STAGE-EXPERIMENTAL-A8BDB8?style=flat-square&labelColor=0B0C0E)](docs/PROGRESS.md)
-[![UI](https://img.shields.io/badge/CONSOLE-INTERACTIVE_DEMO-9E4754?style=flat-square&labelColor=0B0C0E)](ui/)
+[![Vultr Agent Rush 2026](assets/badge-vultr.svg)](https://lablab.ai/ai-hackathons/vultr-hackathon)
+[![Experimental stage](assets/badge-stage.svg)](docs/PROGRESS.md)
+[![Interactive local demo](assets/badge-console.svg)](ui/)
 
 [**Explore the console ↗**](https://nullradius-command.thedarkking.chatgpt.site) &nbsp; · &nbsp; [Experiment log](docs/TEST_LOG.md) &nbsp; · &nbsp; [Build progress](docs/PROGRESS.md) &nbsp; · &nbsp; [Design brief](docs/DESIGN_BRIEF.md)
 
@@ -104,11 +107,11 @@ Docker shares the host kernel. Specific denied operations do not demonstrate gen
 ## Repository map
 
 ```text
-assets/                  INVARIANT vector banner, emblem and legacy identity
+assets/                  Animated SVG hero, static fallback, emblem and local badges
 ui/                      Static containment console
   index.html             Three-view interface
   style.css              Base responsive console layout
-  identity.css           INVARIANT obsidian design system
+  identity.css           INVARIANT obsidian design and restrained motion
   app.js                 Canvas animation and local replay logic
 docs/
   UI.md                  Run, verify and integrate the console
@@ -124,7 +127,7 @@ The UI is deliberately static and accepts no arbitrary code. Backend integration
 
 Do not commit `.env` files, real confidential data or raw operational logs. The project license remains to be selected by the owner before submission.
 
-The previous GIF is retained as a legacy identity artifact. Current INVARIANT assets are the [vector cover](assets/invariant-cover.svg) and [emblem](assets/mark.svg). The web UI respects reduced motion and provides an explicit pause control. Google Fonts is optional; local fallback fonts are configured.
+The INVARIANT hero uses native SVG animation with a [static fallback](assets/invariant-cover-static.svg) for reduced-motion preferences. [Animated cover](assets/invariant-cover.svg) and [emblem](assets/mark.svg) remain editable vector assets. The earlier NULLRADIUS orbit GIF is retained as a legacy artifact. The web UI respects reduced motion and provides an explicit pause control. Google Fonts is optional; local fallback fonts are configured.
 
 </details>
 
