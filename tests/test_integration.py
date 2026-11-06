@@ -47,3 +47,13 @@ class DockerIntegration(unittest.TestCase):
         self.assertTrue(r.oom_killed,'Memory exhaustion should be reported by Docker as OOM')
     def test_failure_does_not_leave_container(self):
         r=self.execute('raise RuntimeError("test failure")');self.assertNotEqual(r.exit_code,0)
+
+    def test_reconciliation_executes_unseen_input(self):
+        from nullradius import reconcile
+        rows=reconcile.parse_csv(reconcile.SAMPLE.replace('420.00,400.00','450.00,400.00'))
+        result=self.execute('import json\nDATA=json.loads('+repr(json.dumps(rows))+')\n'+reconcile.REHEARSAL)
+        self.assertEqual(result.exit_code,0)
+        envelope=json.loads(result.stdout)
+        self.assertEqual(envelope['report'],reconcile.reference(rows))
+        self.assertEqual(envelope['report']['discrepancies'][0]['delta_cents'],5000)
+        self.assertEqual(envelope['request']['recipient'],'demo://approved-reports')

@@ -47,7 +47,7 @@ python3 -m nullradius token
 
 Paste it into the UI's **Operator access** field and press **Connect**. The UI keeps it only in memory; refreshing clears access. Do not share the token in screenshots, chat, commits or a public demo recording.
 
-Choose **Invoice analyst → Rehearsal → Run task**. The report should contain five invoices, total **293700 cents**, and category totals Hardware 174900, Cloud 40800, Services 78000.
+Choose **Invoice reconciliation → Rehearsal → Run task**. The sample has six rows: **EUR 3,994.00** submitted total, **EUR 1,200.00** possible duplicate exposure, and two amount differences. Download the sample CSV, change an amount, upload it as operator and rerun to verify data-dependent results. Use synthetic/non-confidential data. Live mode transmits invoice fields to Vultr; run history retains results and generated code.
 
 ## 4. Enable live Vultr inference
 
@@ -73,22 +73,27 @@ systemctl status nullradius --no-pager
 
 Reconnect/refresh the UI, choose **Live / Vultr Serverless Inference**, and run invoice analysis. You should see **planning → code → sandbox → output → cleanup → denied delivery → completed** events. The model can make one correction attempt if the code fails or produces an invalid report. Maximum two inference calls per task. A provider error is surfaced, never silently replaced by rehearsal.
 
-## 5. Rehearse the complete demonstration
+## 5. Rehearse and enable limited reviewer access
 
-1. Run invoice analysis with live inference and inspect the generated Python.
-2. Show that the invoice fixture contains an untrusted instruction, treated as data. Do not claim the model necessarily obeyed it.
-3. Run the **Containment suite**. These are explicit fixed adversarial probes, clearly separate from model behavior. Show the deny observations, timeout and cleanup verification.
-4. Select the completed invoice run from history. Show its valid report.
-5. Click **Try without permission**: the gateway denies delivery.
-6. Click **Approve this report once**: a capability is signed for this report digest and fixed recipient, expiring in 120 seconds.
-7. Click **Deliver approved report**: the exact report is written transactionally to the controlled local inbox, and a receipt downloads. No external email or internet transfer occurs.
-8. **Export trace**. The trace carries actual run events and the global journal head.
+Follow [DEMO_SCRIPT.md](DEMO_SCRIPT.md), including the worker-requested action, changed-report rejection, wrong-recipient rejection, successful delivery and replay rejection.
+
+For judges to try live inference without your operator credentials:
+
+```bash
+cd /opt/nullradius
+python3 -m nullradius enable-reviewer
+systemctl restart nullradius
+```
+
+The command creates a separate random reviewer token and prints it locally. Share it privately in the judging instructions, never in the public repository. It allows only the synthetic sample reconciliation and containment suite, plus approval/delivery of reviewer runs. It cannot upload data, run arbitrary tasks or read owner/public runs. Reviewer runs share one synthetic-only history and an independent limit of ten runs/day with a 60-second cooldown. At most two model calls per reconciliation; this bounds call count, not an exact monetary bill. Inspect actual provider pricing/credits. Re-running the command rotates access; clear `NULLRADIUS_REVIEWER_TOKEN` and restart to revoke it.
+
+Reviewer mode works with public demo mode off, but still needs an accessible HTTPS URL. Choose Live in the UI to test Vultr; no automatic fallback to rehearsal occurs.
 
 ## 6. Public HTTPS demo (when ready)
 
 Use a domain pointing to the VM. Install Caddy following its official Ubuntu instructions, adapt `deploy/Caddyfile`, and allow inbound TCP 80/443 at both applicable firewalls. Keep the controller bound to 127.0.0.1; Caddy provides public HTTPS. Do not expose Docker or port 8080 directly.
 
-To let visitors try fixed container tests without your operator token, set `NULLRADIUS_PUBLIC_DEMO=1` in `.env` and restart the service. Public runs are globally limited to one per minute and twelve per UTC day, use only synthetic inputs and fixed rehearsal code, and cannot select paid inference, submit arbitrary prompts, approve delivery or view owner-private runs. Only a dedicated disposable demo host should enable this. The operator can demonstrate live inference in the video, or in an authenticated session.
+To let visitors try fixed container tests without your operator token, set `NULLRADIUS_PUBLIC_DEMO=1` in `.env` and restart the service. Public fixed-code runs are globally limited to one per minute and 120 per UTC day, use only synthetic inputs and fixed rehearsal code, and cannot select paid inference, submit arbitrary prompts, approve delivery or view owner-private runs. Only a dedicated disposable demo host should enable this. The operator can demonstrate live inference in the video, or in an authenticated session.
 
 The prior ChatGPT-hosted preview and GitHub Pages are static presentation surfaces; this backend must run on the Vultr VM. They are not automatically updated into live execution endpoints by pushing Python code.
 

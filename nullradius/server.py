@@ -68,6 +68,10 @@ class Handler(BaseHTTPRequestHandler):
         auth=self.headers.get('Authorization','')
         return hmac.compare_digest(auth,'Bearer '+self.engine.config.token)
 
+    def reviewer(self):
+        token=self.engine.config.reviewer_token
+        return bool(token) and hmac.compare_digest(self.headers.get('Authorization',''),'Bearer '+token)
+
     def permitted_origin(self):
         origin=self.headers.get('Origin')
         return not origin or urlsplit(origin).netloc==self.headers.get('Host')
@@ -83,18 +87,18 @@ class Handler(BaseHTTPRequestHandler):
             self.send(200,{'service':'NULLRADIUS','version':'0.2.0','public_demo':self.engine.config.public_demo})
             return
         if path.startswith('/api/'):
-            owner=self.owner()
-            if not owner and not self.engine.config.public_demo:
+            owner=self.owner();reviewer=self.reviewer()
+            if not owner and not reviewer and not self.engine.config.public_demo:
                 self.send(401,{'error':'Operator token required.'});return
             if path=='/api/status':
                 try:docker=self.engine.sandbox.ready()
                 except Unavailable as exc:docker={'ready':False,'error':str(exc)}
-                self.send(200,{'owner':owner,'docker':docker,'inference_configured':bool(self.engine.config.api_key and self.engine.config.model),'model':self.engine.config.model,'recipient':RECIPIENT,'public_demo':self.engine.config.public_demo,'public_limit':self.engine.config.daily_public_runs,'journal':self.engine.store.verify()})
+                self.send(200,{'owner':owner,'reviewer':reviewer,'docker':docker,'inference_configured':bool(self.engine.config.api_key and self.engine.config.model),'model':self.engine.config.model,'recipient':RECIPIENT,'public_demo':self.engine.config.public_demo,'public_limit':self.engine.config.daily_public_runs,'journal':self.engine.store.verify()})
             elif path=='/api/runs':
-                self.send(200,{'runs':self.engine.store.recent(public=not owner)})
+                self.send(200,{'runs':self.engine.store.recent(public=not owner,reviewer=reviewer and not owner)})
             elif match:=RUN_ROUTE.match(path):
                 run=self.engine.store.get(match[1])
-                if not run or (not owner and not run['public']):self.send(404,{'error':'Run not found.'});return
+                if not run or (not owner and run['public']!=(2 if reviewer else 1)):self.send(404,{'error':'Run not found.'});return
                 if match[2] in (None,'trace'):
                     self.send(200,run if not match[2] else {'format':'nullradius-trace-v1','run':run,'journal':self.engine.store.verify(),'note':'Run events are a subset of the global chain. The external head is an integrity anchor, not independent attestation.'})
                 else:self.send(405,{'error':'Use POST for this action.'})
@@ -103,7 +107,7 @@ class Handler(BaseHTTPRequestHandler):
         if path=='/':path='/index.html'
         root=(ROOT/'ui').resolve()
         target=(root/unquote(path).lstrip('/')).resolve()
-        if not target.is_relative_to(root) or not target.is_file() or target.suffix not in ('.html','.css','.js','.svg','.png','.gif','.woff2'):
+        if not target.is_relative_to(root) or not target.is_file() or target.suffix not in ('.html','.css','.js','.svg','.png','.gif','.woff2','.csv'):
             self.send(404,{'error':'Not found.'});return
         self.send(200,target.read_bytes(),mimetypes.guess_type(target.name)[0] or 'application/octet-stream')
 
@@ -119,34 +123,38 @@ class Handler(BaseHTTPRequestHandler):
         if self.headers.get('Transfer-Encoding'):
             self.send(400,{'error':'Chunked requests are not supported.'});return
         size=int(self.headers.get('Content-Length','0'))
-        if size<2 or size>8192:self.send(413,{'error':'JSON request must be between 2 bytes and 8 KB.'});return
+        if size<2 or size>65536:self.send(413,{'error':'JSON request must be between 2 bytes and 64 KB.'});return
         if self.headers.get('Content-Type','').split(';')[0]!='application/json':
             self.send(415,{'error':'Use application/json.'});return
-        owner=self.owner()
+        owner=self.owner();reviewer=self.reviewer()
         path=urlsplit(self.path).path
-        public=not owner and self.engine.config.public_demo and path=='/api/runs'
-        if not owner and not public:self.send(401,{'error':'Operator token required.'});return
+        public=not owner and not reviewer and self.engine.config.public_demo and path=='/api/runs'
+        if not owner and not reviewer and not public:self.send(401,{'error':'Operator token required.'});return
         payload=json.loads(self.rfile.read(size))
         if not isinstance(payload,dict):raise ValueError('Expected a JSON object.')
         if path=='/api/runs':
             kind=payload.get('kind','invoice');mode=payload.get('mode','rehearsal');task=payload.get('task','')
             if not isinstance(kind,str) or not isinstance(mode,str):raise ValueError('Task kind and mode must be strings.')
             if public:
-                if kind not in ('invoice','egress','write','timeout','suite') or task:
+                if kind not in ('reconcile','invoice','egress','write','timeout','suite') or task:
                     self.send(403,{'error':'Public demo allows fixed synthetic scenarios only.'});return
                 # Public requests cannot choose paid inference or inject custom prompts.
                 mode='rehearsal'
-            run_id=self.engine.submit(kind,mode,task,public)
+            csv_text=payload.get('csv')
+            if csv_text is not None and kind!='reconcile':raise ValueError('CSV input requires reconciliation mode.')
+            if public and csv_text is not None:raise ValueError('Public sample mode does not accept uploaded data. Connect as operator to upload.')
+            run_id=self.engine.submit(kind,mode,task,public,csv_text,reviewer=reviewer and not owner)
             self.send(202,{'id':run_id})
         elif match:=RUN_ROUTE.match(path):
             run_id,action=match.groups()
-            if not self.engine.store.get(run_id):self.send(404,{'error':'Run not found.'});return
+            run=self.engine.store.get(run_id)
+            if not run or (not owner and (not reviewer or run['public']!=2)):self.send(404,{'error':'Run not found.'});return
             recipient=payload.get('recipient',RECIPIENT)
             if not isinstance(recipient,str):raise ValueError('Recipient must be a string.')
             if action=='approve':self.send(200,self.engine.gateway.issue(run_id,recipient))
             elif action=='deliver':
                 token=payload.get('capability','')
                 if not isinstance(token,str):raise ValueError('Capability must be a string.')
-                self.send(200,self.engine.gateway.deliver(run_id,token,recipient))
+                self.send(200,self.engine.gateway.deliver(run_id,token,recipient,payload.get('report')))
             else:self.send(404,{'error':'Unknown operation.'})
         else:self.send(404,{'error':'Unknown endpoint.'})

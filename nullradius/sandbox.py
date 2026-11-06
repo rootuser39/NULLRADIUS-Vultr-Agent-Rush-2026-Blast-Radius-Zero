@@ -76,8 +76,8 @@ class Sandbox:
                 '--workdir','/tmp',self.config.image,'python','-I','-u','-c',code]
 
     def run(self, code, seconds=None, emit=lambda *args:None):
-        if not isinstance(code,str) or len(code.encode())>24000:
-            raise ValueError('Generated code exceeds the 24 KB execution limit.')
+        if not isinstance(code,str) or len(code.encode())>65536:
+            raise ValueError('Generated code exceeds the 64 KB execution limit.')
         self.ready()
         name='nr-'+uuid.uuid4().hex
         result=Result(container=name)

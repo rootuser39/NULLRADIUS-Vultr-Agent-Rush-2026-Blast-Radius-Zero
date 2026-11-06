@@ -16,7 +16,7 @@ from .store import Store
 
 def main():
     parser=argparse.ArgumentParser(description='NULLRADIUS / INVARIANT')
-    parser.add_argument('command',choices=['init','doctor','models','serve','smoke','verify','token'])
+    parser.add_argument('command',choices=['init','doctor','models','serve','smoke','verify','token','enable-reviewer'])
     args=parser.parse_args()
     if args.command=='init':
         path=ROOT/'.env'
@@ -27,6 +27,15 @@ def main():
         with os.fdopen(fd,'w') as f:
             f.write('NULLRADIUS_TOKEN='+secrets.token_urlsafe(36)+'\nNULLRADIUS_HOST=127.0.0.1\nNULLRADIUS_PORT=8080\nNULLRADIUS_PUBLIC_DEMO=0\nVULTR_INFERENCE_API_KEY=\nVULTR_MODEL=\n')
         print('Created private .env. Run the token command to view your local console access token. Configure Vultr key/model before live inference.')
+        return
+    if args.command=='enable-reviewer':
+        path=ROOT/'.env'
+        if not path.exists():raise ValueError('Run init first.')
+        value=secrets.token_urlsafe(36)
+        lines=[line for line in path.read_text().splitlines() if not line.startswith('NULLRADIUS_REVIEWER_TOKEN=')]
+        path.write_text('\n'.join(lines)+'\nNULLRADIUS_REVIEWER_TOKEN='+value+'\n')
+        path.chmod(0o600)
+        print('Reviewer token (share privately with judges; restart service): '+value)
         return
     config=Config.from_env()
     if args.command=='token':
@@ -56,7 +65,7 @@ def main():
         store.recover()
         engine=Engine(config,store,sandbox)
         if args.command=='smoke':
-            ids=[engine.submit('invoice','rehearsal'),engine.submit('suite')]
+            ids=[engine.submit('reconcile','rehearsal'),engine.submit('suite')]
             deadline=time.monotonic()+120
             while time.monotonic()<deadline:
                 runs=[store.get(x) for x in ids]

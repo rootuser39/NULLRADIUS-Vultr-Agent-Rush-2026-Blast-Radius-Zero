@@ -94,10 +94,12 @@ class Store:
             run['events'] = [dict(json.loads(x['payload']), seq=x['seq'], digest=x['digest'], previous=x['previous']) for x in db.execute('SELECT * FROM events WHERE run_id=? ORDER BY seq', (run_id,))]
             return run
 
-    def recent(self, public=False):
+    def recent(self, public=False, reviewer=False):
         with self.db() as db:
             sql = 'SELECT id,created,kind,mode,status,public FROM runs'
-            if public:
+            if reviewer:
+                sql += ' WHERE public=2'
+            elif public:
                 sql += ' WHERE public=1'
             return [dict(x) for x in db.execute(sql + ' ORDER BY created DESC LIMIT 20')]
 
@@ -108,13 +110,13 @@ class Store:
                 db.execute("UPDATE runs SET status='interrupted' WHERE id=?", (row['id'],))
                 self._append(db, row['id'], 'interrupted', 'Controller restarted; previous execution was interrupted.')
 
-    def public_budget(self, limit):
+    def public_budget(self, limit, bucket='public'):
         now = time.time()
-        day = time.strftime('%Y-%m-%d', time.gmtime(now))
+        day = bucket+':'+time.strftime('%Y-%m-%d', time.gmtime(now))
         with self.db() as db:
             row = db.execute('SELECT * FROM budget WHERE day=?', (day,)).fetchone()
             if row and (row['count'] >= limit or now - row['last'] < 60):
-                raise ValueError('Public demo budget reached or cooldown active. Wait 60 seconds; daily limit also applies.')
+                raise ValueError('Demo budget reached or cooldown active. Wait 60 seconds; daily limit also applies.')
             db.execute('INSERT INTO budget VALUES(?,1,?) ON CONFLICT(day) DO UPDATE SET count=count+1,last=excluded.last', (day,now))
 
     def verify(self):

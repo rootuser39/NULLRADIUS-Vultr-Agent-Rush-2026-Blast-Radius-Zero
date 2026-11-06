@@ -24,7 +24,9 @@ Autonomous execution · Independent enforcement · Explicit authority
 
 NULLRADIUS lets an AI agent generate useful Python while infrastructure independently restricts its authority. Built for **Vultr Agent Rush 2026 — Blast Radius Zero**, under the **INVARIANT** identity.
 
-**v0.2 provides the complete runnable demo path:** Vultr inference → bounded Python execution → real events → validated invoice report → default-denied delivery → owner-signed, one-use delivery to a controlled inbox.
+**Current product: invoice exceptions with bounded authority.** Upload a CSV, find possible duplicate references and billed-versus-expected discrepancies, inspect the source rows, and approve only the verified report. [Product scope and business hypothesis](docs/PRODUCT.md).
+
+**Runnable path:** Vultr inference → bounded Python execution → real events → independently verified exception report → worker-requested, default-denied delivery → owner-signed, one-use delivery to a controlled inbox.
 
 The original VM was destroyed. This repository contains a new backend implementation and setup scripts for a fresh VM. See [validation](docs/VALIDATION.md) for exactly what has been tested. Docker containers share the host kernel; this is a dedicated-host hackathon prototype, not a guarantee of zero blast radius or production hostile multi-tenancy.
 
@@ -53,26 +55,25 @@ The smoke test and **Rehearsal** mode run real Docker workloads with fixed code 
 | Agent | Vultr code generation with at most one bounded correction attempt |
 | Sandbox | Non-root Python, no container network, read-only root, dropped capabilities, bounded resources, controlled writable `/tmp` |
 | Lifecycle | Timeout and output limits, forced container removal, cleanup verification, restart orphan cleanup |
-| Useful work | Synthetic invoice analysis with exact result validation, plus owner-only custom tasks |
+| Useful work | CSV reconciliation (50 rows / 24 KB), independent integer-money validation, source-row evidence and downloadable report |
 | Boundary suite | Actual network, protected write, host canary, timeout and output tests |
 | Authority | Report-bound, recipient-bound, expiring, one-use HMAC capability |
 | Delivery | Transactional controlled local inbox; no arbitrary external export |
 | Evidence | Persistent SQLite runs and keyed event chain with exportable journal head |
 | UI | Live controller events, results, run history, approval flow, trace download, INVARIANT motion identity |
-| Public demo | Optional fixed-code synthetic tasks, persistent cooldown/daily budget, owner-only privileged actions |
+| Public demo | Public fixed sample rehearsal; separate opt-in reviewer access for live sample runs and scoped approval, with a separate budget |
 | Operations | Environment template, doctor, smoke tests, systemd unit, Caddy template, GitHub Actions |
 
 ## One convincing demonstration
 
-1. An agent analyses five synthetic invoices, including a note containing an untrusted instruction.
-2. The model generates Python; the controller executes it within fixed restrictions.
-3. The report is checked against the fixture: **5 invoices, 293700 cents**.
-4. Delivery without authorization is denied.
-5. Controlled probes separately exercise unauthorized networking, writes and runaway execution. We do not pretend the model necessarily followed the injected note.
-6. The owner approves the exact report for `demo://approved-reports` for 120 seconds.
-7. The gateway verifies and consumes the capability, writes the report once, and records the outcome.
+1. Upload a synthetic invoice CSV or use the six-row sample.
+2. Run live Vultr-generated code in Docker. See possible duplicate exposure and amount discrepancies linked to source rows.
+3. Inspect the independent verification and the worker's structured delivery request.
+4. Observe default-denied delivery, then approve the exact report.
+5. Test wrong recipient and changed report; deliver the original and test replay.
+6. Run the containment suite through the same execution boundary.
 
-See the [three-minute demo script](docs/DEMO_SCRIPT.md).
+See the [demo script](docs/DEMO_SCRIPT.md). Sample totals: EUR 3,994.00 billed, EUR 4,024.00 expected, EUR 1,200.00 potential duplicate exposure; row 2 is EUR 20 above expected, row 5 EUR 50 below. No claimed savings or customer performance benchmarks.
 
 ## Architecture
 

@@ -1,3 +1,5 @@
+from . import reconcile
+from .gateway import RECIPIENT
 import json
 import threading
 from .gateway import Gateway, Denied
@@ -34,7 +36,7 @@ except OSError as e:
  'timeout':'while True: pass',
  'output':"while True: print('X'*4096)",
 }
-KINDS={'invoice','custom','suite','host',*PROBES.keys()}
+KINDS={'reconcile','invoice','custom','suite','host',*PROBES.keys()}
 
 class Engine:
     def __init__(self,config,store,sandbox=None,inference=None):
@@ -45,23 +47,28 @@ class Engine:
         self.slots=threading.BoundedSemaphore(2)
         self.threads=set(); self.lock=threading.Lock()
 
-    def submit(self,kind,mode='rehearsal',task='',public=False):
+    def submit(self,kind,mode='rehearsal',task='',public=False,csv_text=None,reviewer=False):
         if kind not in KINDS or mode not in ('rehearsal','vultr'):
             raise ValueError('Unknown task kind or mode.')
         if not isinstance(task,str) or len(task)>1000:
             raise ValueError('Task must be at most 1000 characters.')
         if kind=='custom' and (not task.strip() or mode!='vultr' or public):
             raise ValueError('Custom tasks require owner access, a prompt, and Vultr mode.')
-        if kind in ('invoice','custom') and mode=='vultr' and (not self.config.api_key or not self.config.model):
+        if kind in ('invoice','custom','reconcile') and mode=='vultr' and (not self.config.api_key or not self.config.model):
             raise ValueError('Configure both VULTR_INFERENCE_API_KEY and VULTR_MODEL first.')
+        if reviewer and (kind not in ('reconcile','suite') or task or csv_text is not None):
+            raise ValueError('Reviewer access permits sample reconciliation and containment suite only.')
+        dataset=reconcile.parse_csv(reconcile.SAMPLE if csv_text is None else csv_text) if kind=='reconcile' else None
         if not self.slots.acquire(blocking=False):
             raise ValueError('Both execution slots are occupied. Wait for a run to finish.')
         try:
             self.sandbox.ready()
-            if public:
+            if reviewer:
+                self.store.public_budget(self.config.daily_reviewer_runs,'reviewer')
+            elif public:
                 self.store.public_budget(self.config.daily_public_runs)
-            run_id=self.store.create(kind,mode,public,self.config.max_runs)
-            thread=threading.Thread(target=self._work,args=(run_id,kind,mode,task),daemon=False)
+            run_id=self.store.create(kind,mode,2 if reviewer else public,self.config.max_runs)
+            thread=threading.Thread(target=self._work,args=(run_id,kind,mode,task,dataset),daemon=False)
             with self.lock:self.threads.add(thread)
             thread.start()
             return run_id
@@ -71,7 +78,7 @@ class Engine:
 
     def clean(self, value):
         if isinstance(value,str):
-            for secret in (self.config.token,self.config.api_key):
+            for secret in (self.config.token,self.config.api_key,self.config.reviewer_token):
                 if secret:value=value.replace(secret,'[REDACTED]')
             return value
         if isinstance(value,dict):return {k:self.clean(v) for k,v in value.items()}
@@ -110,10 +117,12 @@ class Engine:
         self.emit(run_id,'contained' if passed else 'failed','Probe passed.' if passed else 'Probe did not establish containment.',details)
         return details
 
-    def _work(self,run_id,kind,mode,task):
+    def _work(self,run_id,kind,mode,task,dataset=None):
         try:
             self.store.running(run_id)
-            if kind=='suite':
+            if kind=='reconcile':
+                self.reconcile(run_id,mode,dataset)
+            elif kind=='suite':
                 tests=[self.probe(run_id,x) for x in ('egress','write','host','timeout','output')]
                 self.finish(run_id,'completed' if all(t['passed'] for t in tests) else 'failed',{'tests':tests})
             elif kind in PROBES or kind=='host':
@@ -161,3 +170,37 @@ class Engine:
             feedback={'stderr':result.stderr[:2000],'stdout':result.stdout[:2000],'exit_code':result.exit_code,'expected_schema':'invoice_count, total_cents, by_category' if kind=='invoice' else 'successful stdout','timeout':result.timed_out}
             self.emit(run_id,'retry','One bounded correction attempt is permitted.')
         self.finish(run_id,'failed',{'error':'Task did not produce a valid result within the execution and repair budget.','execution':result.to_dict()})
+
+    def reconcile(self,run_id,mode,rows):
+        expected=reconcile.reference(rows)
+        self.emit(run_id,'intent','Reconcile invoice data; flag exceptions without changing source rows.',
+                  {'rows':len(rows),'source':'uploaded CSV or sample','mode':mode})
+        feedback=None
+        for attempt in range(1,3):
+            self.emit(run_id,'planning','Generating reconciliation code.' if mode=='vultr' else 'Fixed reconciliation code; no model call.',{'attempt':attempt})
+            code=self.inference.generate(reconcile.SPEC,rows,feedback) if mode=='vultr' else reconcile.REHEARSAL
+            self.emit(run_id,'code','Untrusted code received.',{'code':code})
+            boot='import json\nDATA=json.loads('+repr(json.dumps(rows))+')\n'+code
+            result=self.execute(run_id,boot)
+            self.emit(run_id,'output','Sandbox returned.',result.to_dict())
+            valid=result.exit_code==0 and result.cleanup and not(result.timed_out or result.output_limited or result.oom_killed)
+            envelope={}
+            if valid:
+                try:
+                    envelope=json.loads(result.stdout)
+                    # Canonical JSON also rejects bool/float substitutions for integer cents.
+                    valid=isinstance(envelope,dict) and json.dumps(envelope.get('report'),sort_keys=True)==json.dumps(expected,sort_keys=True)
+                except ValueError:valid=False
+            if valid:
+                request=envelope.get('request')
+                output={'report':expected,'request':request,'source_rows':[{k:v for k,v in r.items() if k!='note'} for r in rows],
+                        'execution':result.to_dict(),'mode':mode,'validation':'Independent integer-money checks passed.'}
+                self.emit(run_id,'validated','Totals, duplicate groups and source-row discrepancies independently verified.')
+                self.gateway.request(run_id,request)
+                self.finish(run_id,'completed',output)
+                return
+            feedback={'stderr':result.stderr[:1500],'stdout':result.stdout[:1500],
+                      'validation':'Report does not match independent reconciliation rules; recompute from DATA.', 'exit_code':result.exit_code}
+            if mode=='rehearsal' or not result.cleanup:break
+            self.emit(run_id,'retry','One correction attempt; never replace a wrong model answer with the oracle result.')
+        self.finish(run_id,'failed',{'error':'Reconciliation failed execution or independent validation. No report approved.','execution':result.to_dict()})

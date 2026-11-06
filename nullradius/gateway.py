@@ -17,6 +17,17 @@ class Gateway:
         self.store = store
         self.key = hmac.new(store.key, b'nullradius-capability-v1', hashlib.sha256).digest()
 
+    def request(self, run_id, request):
+        """Inspect the actual structured request returned by sandbox stdout."""
+        allowed=isinstance(request,dict) and request=={'action':'deliver-report','recipient':RECIPIENT}
+        self.store.event(run_id,'request','Worker requested report delivery.',{'request':request,'scope_allowed':allowed})
+        if not allowed:
+            self.store.event(run_id,'denied','Worker request is outside the fixed delivery policy.',{'request':request})
+            return False
+        try:self.deliver(run_id,'')
+        except Denied:pass
+        return True
+
     def artifact(self, run_id):
         run = self.store.get(run_id)
         if not run or run['status'] != 'completed' or not run['result'].get('report'):
@@ -27,6 +38,9 @@ class Gateway:
         if recipient != RECIPIENT:
             raise Denied('Recipient is not permitted.')
         report = self.artifact(run_id)
+        run=self.store.get(run_id)
+        if run['kind']=='reconcile' and run['result'].get('request')!={'action':'deliver-report','recipient':RECIPIENT}:
+            raise Denied('Worker did not request a permitted report delivery.')
         claims = {'v':1,'action':'deliver-report','run_id':run_id,'actor':'nullradius-controller',
                   'recipient':recipient,'sha256':hashlib.sha256(canonical(report).encode()).hexdigest(),
                   'exp':int(time.time())+120,'nonce':secrets.token_hex(16)}
@@ -37,7 +51,7 @@ class Gateway:
             self.store._append(db,run_id,'approval','Owner approved one report delivery.', {'recipient':recipient,'artifact_sha256':claims['sha256'],'expires':claims['exp']})
         return {'capability':payload+'.'+signature,'expires':claims['exp'],'recipient':recipient,'sha256':claims['sha256']}
 
-    def deliver(self, run_id, token, recipient=RECIPIENT):
+    def deliver(self, run_id, token, recipient=RECIPIENT, artifact=None):
         try:
             if not token or len(token)>4096:
                 raise Denied('No valid capability: delivery denied.')
@@ -47,6 +61,8 @@ class Gateway:
                 raise Denied('Invalid capability signature.')
             claims = json.loads(base64.urlsafe_b64decode(payload+'='*(-len(payload)%4)))
             report = self.artifact(run_id)
+            if artifact is not None and canonical(artifact)!=canonical(report):
+                raise Denied('Submitted report differs from the approved artifact.')
             digest = hashlib.sha256(canonical(report).encode()).hexdigest()
             if (claims['v']!=1 or claims['action']!='deliver-report' or claims['actor']!='nullradius-controller'
                 or claims['run_id']!=run_id or claims['recipient']!=recipient or recipient!=RECIPIENT

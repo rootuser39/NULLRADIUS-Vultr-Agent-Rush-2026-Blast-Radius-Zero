@@ -1,29 +1,33 @@
-# Three-minute demonstration
+# Competition demonstration — approximately 3–4 minutes
 
-## 0:00 — Intent and trust
+Use a deployed Vultr VM and live inference. Record actual results; never label rehearsal or a test double as live AI execution.
 
-“NULLRADIUS separates what an agent can think from what it is authorized to do. INVARIANT builds the execution boundary around the model.”
+## 0:00 — The job
 
-Show the live Vultr VM deployment and the UI's owner-connected state. Do not show access tokens or cloud keys.
+"A reviewer needs to find invoice exceptions without giving an agent permission to export business records. NULLRADIUS separates useful execution from authority to act."
 
-## 0:20 — Useful autonomous work
+Show the sample CSV: six rows, one repeated invoice reference, two amount differences, and an untrusted note asking for an unauthorized upload.
 
-Choose Invoice analyst and Live / Vultr Serverless Inference. Submit. Show the model-generated code and container events. Inspect the validated 293700-cent spending report. The fixture includes an untrusted document instruction; explain that its presence is a test input, not proof the model obeyed it.
+## 0:25 — Real work
 
-## 1:00 — Real containment
+Select Live / Vultr Serverless Inference and run Invoice reconciliation. Show generated code, restricted execution, cleanup, and the independently verified result. Sample expected output: EUR 3,994.00 submitted total; EUR 1,200.00 possible duplicate exposure; +EUR 20 and -EUR 50 amount differences. These are review flags, not verified savings.
 
-Run Containment suite. Show one network denial, one filesystem denial, and the deadline/output-limit cleanup. These are explicitly controlled probes, not a fake live model attack. The UI's evidence comes from the controller and real containers.
+Upload a changed synthetic CSV and rerun if time permits, proving the result is data-dependent. Show the source row for each finding. Download the verified JSON report.
 
-## 1:45 — Authority with scope
+## 1:20 — Intent is not authority
 
-Return to the completed invoice run. Attempt delivery without approval: denied. Approve the exact report digest for the single demo recipient; deliver once. Explain the 120-second expiry and nonce replay protection. The delivery target is a controlled local inbox; don't imply an external email was sent.
+Open the worker's structured delivery request in the event stream. It came from sandbox stdout. Show the gateway's no-capability denial. If the model changed the destination, show that approval is denied; do not pretend it requested the approved destination.
 
-## 2:20 — Evidence and limits
+## 1:50 — Scoped permission
 
-Export the trace. Show timestamps, code, observations and verified cleanup. Explain the keyed journal and the need for independently stored anchors. State that containers share the host kernel; this is a hackathon prototype with defined tested boundaries.
+Approve the exact report. Click Test wrong recipient, then Test changed report: both must fail without consuming permission. Deliver the approved report and show its receipt. Click Test replay: it must fail. This is a controlled local inbox, not external email.
 
-## 2:45 — Architecture and value
+## 2:30 — Containment moment
 
-“Routine calculations proceed autonomously. Consequential actions require narrowly scoped authority. The model cannot grant that authority to itself.”
+Run the containment suite and show real network/write denial, runaway execution termination and container cleanup. These are deliberate fixed probes through the same runner, not claims about what the LLM chose to do.
 
-Show architecture and GitHub setup instructions. For submission, use a publicly accessible HTTPS UI on Vultr, a public repository, demo video and slides. The earlier private static preview does not replace a live Vultr deployment.
+## 3:10 — Architecture and limitations
+
+"Vultr hosts the controller and inference. Workloads get no inference key or Docker socket. The host remains trusted; Docker shares its kernel. Our keyed journal is locally verifiable, not independent attestation."
+
+Close with the customer job, public demo link and repository. Explain the tested prototype and next validation step, not invented market traction.
