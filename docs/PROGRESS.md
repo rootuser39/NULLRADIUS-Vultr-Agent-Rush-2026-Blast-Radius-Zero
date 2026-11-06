@@ -23,7 +23,8 @@ Updated 6 November 2026. This supersedes the old VM deployment status below.
 - Run setup and container validation on that VM.
 - Configure Vultr inference credentials and an available chat model; record live evidence.
 - Set up public HTTPS hosting, verify submission rules and submit the video/slides/repo.
-- Choose a source license if desired.
+- Make the repository public after a secret review; GitHub API reports private visibility on 6 November 2026. The historical public checkbox below is obsolete.
+- Decide and apply an MIT-compatible source license to meet the event's stated submission terms; no license has been selected.
 
 See [RUN_TONIGHT.md](RUN_TONIGHT.md) and [VALIDATION.md](VALIDATION.md).
 
