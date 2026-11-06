@@ -72,7 +72,7 @@ class Sandbox:
                 '--memory','128m','--memory-swap','128m','--cpus','0.5','--pids-limit','32',
                 '--ulimit','nofile=64:64','--ulimit','fsize=1048576:1048576',
                 '--tmpfs','/tmp:rw,noexec,nosuid,nodev,size=16m,mode=1777',
-                '--log-driver','local','--log-opt','max-size=1m','--log-opt','max-file=1',
+                '--log-driver','local','--log-opt','max-size=1m','--log-opt','max-file=1','--log-opt','compress=false',
                 '--workdir','/tmp',self.config.image,'python','-I','-u','-c',code]
 
     def run(self, code, seconds=None, emit=lambda *args:None):
