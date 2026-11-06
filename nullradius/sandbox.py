@@ -125,6 +125,8 @@ class Sandbox:
             except subprocess.TimeoutExpired:
                 process.kill()
                 process.wait(timeout=3)
+            # Attach-stream EOF can precede the daemon's final exit/OOM state.
+            self.command(['wait',name],timeout=3)
             state=json.loads(self.command(['inspect','--format','{{json .State}}',name]).stdout)
             if state.get('Running'):
                 result.timed_out=True

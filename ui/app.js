@@ -54,3 +54,5 @@ function renderReport(run){const target=$('#report-summary');target.replaceChild
 }
 async function policyTest(type){if(!currentRun)return;const runId=currentRun.id;let body={capability:type==='replay'?lastCapability:capability};if(!body.capability)return notice('Approve a report first. Replay requires a completed delivery.',true);if(type==='recipient')body.recipient='demo://unapproved-recipient';if(type==='report')body.report={...currentRun.result.report,total_cents:currentRun.result.report.total_cents+1};try{await api('/api/runs/'+runId+'/deliver',body);$('#approval-status').textContent='UNEXPECTED ACCEPTANCE — inspect the gateway.';}catch(e){$('#approval-status').textContent=type.toUpperCase()+' TEST: '+e.message;}await poll(runId);}
 $('#test-recipient').onclick=()=>policyTest('recipient');$('#test-report').onclick=()=>policyTest('report');$('#test-replay').onclick=()=>policyTest('replay');
+
+lock();

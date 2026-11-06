@@ -44,7 +44,7 @@ class DockerIntegration(unittest.TestCase):
         self.assertLessEqual(len(r.stdout.encode())+len(r.stderr.encode()),8192)
     def test_memory_limit(self):
         r=self.execute('x=[]\nwhile True: x.append(bytearray(16*1024*1024))')
-        self.assertTrue(r.oom_killed,'Memory exhaustion should be reported by Docker as OOM')
+        self.assertTrue(r.oom_killed,r.to_dict())
     def test_failure_does_not_leave_container(self):
         r=self.execute('raise RuntimeError("test failure")');self.assertNotEqual(r.exit_code,0)
 
