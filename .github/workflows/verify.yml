@@ -1,0 +1,35 @@
+name: Verify NULLRADIUS
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Python unit and HTTP tests
+        run: python -m unittest discover -s tests -v
+      - name: JavaScript syntax
+        run: node --check ui/app.js
+      - name: Build execution image
+        run: docker build -t nullradius-sandbox:0.2 -f deploy/sandbox.Dockerfile .
+      - name: Real container boundaries and cleanup
+        env:
+          NULLRADIUS_INTEGRATION: '1'
+        run: python -m unittest discover -s tests -p test_integration.py -v
+      - name: Complete rehearsal and scoped delivery
+        run: |
+          python -m nullradius init
+          python -m nullradius smoke
+          python -m nullradius verify
+      - name: Check no workload containers survived
+        if: always()
+        run: test -z "$(docker ps -aq --filter label=io.invariant.nullradius=workload)"

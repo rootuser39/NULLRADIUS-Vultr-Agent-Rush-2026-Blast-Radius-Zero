@@ -30,7 +30,7 @@ The identity uses matte obsidian, cold metallic silver and very restrained crims
 ## Engineering rules
 
 1. Keep keyboard focus clearly visible and respect `prefers-reduced-motion`.
-2. Preserve the explicitly simulated nature of console replays.
+2. Label code source accurately: rehearsal uses fixed code in real containers; live mode calls Vultr. Never invent backend events.
 3. Make allowable versus denied actions distinguishable by labels and text, not only color.
 4. Prefer spacing and hierarchy over visual noise; no glowing abstract brains, fake telemetry, or inflated claims.
 5. Maintain the INVARIANT parent / NULLRADIUS product distinction across docs and UI.
@@ -50,3 +50,4 @@ The README hero is a self-contained **SMIL-animated SVG** with a crisp vector st
 A separate `assets/invariant-cover-static.svg` retains the exact prior design and is selected via the README `<picture>` media query when visitors prefer reduced motion. GitHub rendering and animation support can vary by view/browser; inspect the rendered README rather than assuming the GitHub file viewer will animate SVGs.
 
 The console uses tiny CSS animations on the stationary brand mark, header wordmark and core emblem. The existing **Pause motion** button now pauses these CSS animations as well as the canvas, while the OS reduced-motion preference disables them.
+

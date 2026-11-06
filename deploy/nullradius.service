@@ -1,0 +1,28 @@
+[Unit]
+Description=NULLRADIUS contained agent controller
+After=network-online.target docker.service
+Wants=network-online.target
+Requires=docker.service
+
+[Service]
+Type=simple
+User=nullradius
+Group=nullradius
+SupplementaryGroups=docker
+WorkingDirectory=/opt/nullradius
+EnvironmentFile=/opt/nullradius/.env
+Environment=NULLRADIUS_DATA=/var/lib/nullradius
+ExecStart=/usr/bin/python3 -m nullradius serve
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=180
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/nullradius
+StateDirectory=nullradius
+
+[Install]
+WantedBy=multi-user.target

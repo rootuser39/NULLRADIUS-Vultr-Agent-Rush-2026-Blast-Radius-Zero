@@ -1,3 +1,32 @@
+# NULLRADIUS — implementation progress
+
+Updated 6 November 2026. This supersedes the old VM deployment status below.
+
+## v0.2 delivered in source
+
+- Python controller with authenticated API and optional limited public demo.
+- Vultr inference adapter with configured model selection and a bounded repair attempt.
+- Real Docker execution policy, deadline/output limits, forced cleanup and orphan recovery.
+- Synthetic invoice fixture and result validation; five controlled boundary probes.
+- HMAC-scoped, expiring, one-use report delivery to a transactional local inbox.
+- Persistent keyed event journal and run history.
+- Live UI with INVARIANT identity, run inspection, approval and export.
+- Fresh Ubuntu setup, service, proxy template, tests and CI workflow.
+
+## Still requires owner environment
+
+- Provision the replacement Vultr VM; the previous VM was destroyed.
+- Run setup and container validation on that VM.
+- Configure Vultr inference credentials and an available chat model; record live evidence.
+- Set up public HTTPS hosting, verify submission rules and submit the video/slides/repo.
+- Choose a source license if desired.
+
+See [RUN_TONIGHT.md](RUN_TONIGHT.md) and [VALIDATION.md](VALIDATION.md).
+
+## Historical record from the destroyed VM
+
+The notes below describe the original deployment and manual observations. Pending items may now have source implementations above; old runtime evidence does not certify the new implementation.
+
 # NULLRADIUS — Build Progress
 
 _Last updated: 2026-11-05 (Europe/Dublin)_
@@ -62,3 +91,4 @@ A Docker container with `--network none`, `--read-only`, `--cap-drop ALL`, `--se
 4. **2026-11-08:** Rehearse containment demo, finalize submission. Verify exact portal deadline.
 
 This is a working log, **not** a claim that every planned item has been implemented.
+

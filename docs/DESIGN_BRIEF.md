@@ -65,3 +65,4 @@ An agent can do routine work without interruption if the system:
 - Which workloads require stronger isolation than Docker?
 - How do we enforce safe egress while preserving useful external tool access?
 - What checkpoints are actually recoverable, and which effects cannot be rolled back?
+

@@ -103,3 +103,4 @@ footer{color:#858C96;border-top:1px solid #22252A;margin-top:22px}
 @keyframes inv-core-flicker{0%,19%,67%,100%{filter:drop-shadow(0 0 10px #9b485322) brightness(1)}38%{filter:drop-shadow(0 0 16px #A3344440) brightness(1.15)}}
 .motion-paused .mark::after,.motion-paused .mark img,.motion-paused .wordmark-project::after,.motion-paused .core-emblem{animation-play-state:paused}
 @media(prefers-reduced-motion:reduce){.mark::after,.mark img,.wordmark-project::after,.core-emblem{animation:none!important}}
+

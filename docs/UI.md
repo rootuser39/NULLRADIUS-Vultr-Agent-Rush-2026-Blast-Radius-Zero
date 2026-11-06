@@ -1,34 +1,9 @@
-# Containment console
+# Live console
 
-The `ui/` directory is a static, dependency-free browser demonstration. All scenario traces are predefined local replays. It does not execute generated code, invoke an AI model, or connect to the Vultr VM.
+Serve the interface through `python3 -m nullradius serve`, not a static file server, for execution. See [RUN_TONIGHT.md](RUN_TONIGHT.md).
 
-## Run
+The UI uses a same-origin API and keeps the owner token only in memory. Rehearsal uses real Docker and fixed source; Live requests code from Vultr. Containment probes always use fixed test code. Without a running controller the UI stays disconnected and execution is disabled; it never invents telemetry.
 
-From the repository root:
+Command center provides run creation, actual timestamped events with expandable details, results, history, trace export, and explicit report approval/delivery. Architecture and Evidence explain trust and historical versus new results. Decorative canvas and identity animations support pause and reduced motion.
 
-```bash
-python3 -m http.server 8080 --directory ui
-```
-
-Visit http://localhost:8080. Python serves static files only. Stop it with Ctrl+C. Serve only on a trusted local machine; use `--bind 127.0.0.1` to restrict listening to that machine.
-
-## Views and controls
-
-- Command center: select one of three scenarios and run/replay it. Selections lock while the replay runs.
-- Event stream: four staged events per run. Timestamps are illustrative, not measured execution latency.
-- Export trace: JSON includes `mode: SIMULATION`, `live_backend_connected: false`, the executed scenario, completion state and the events emitted so far. Before any run, the scenario is null and completion is false.
-- Architecture: distinguishes VM prototype work, specific manual restriction tests and planned components.
-- Evidence: preserves the qualification of each prior observation.
-- Pause motion: pauses the decorative canvas and the INVARIANT logo/brand CSS animations. OS reduced-motion preference starts animations paused or disabled. Replay controls still function.
-
-Layout collapses to a single column below 760 CSS pixels. Controls support keyboard navigation and visible focus. The event stream is a polite live region. Background canvas animation suspends while the document is hidden.
-
-## Next integration
-
-Replace the local replay adapter with an authenticated server-side controller contract. The controller must enforce permissions independently of the UI and model, own execution lifecycle and cleanup, and return redacted events. Browser state is never an authority source. Do not connect the browser to Docker or embed cloud credentials.
-
-A future transport should distinguish: disconnected, connecting, authorized, running, denied, failed, timed out and complete. Keep simulation visible until actual telemetry is connected and tested. A visually successful replay is not evidence that containment works.
-
-## Hosting
-
-The private hosted UI preview is separate from the Vultr project deployment. GitHub contains the portable `ui/` source; the preview uses an identical static file set. Hosting the UI on Vultr remains a later integration task.
+The old `assets/console.png` documents a historical design, not the latest live interface. The existing private hosted preview is separate and may still serve the prior static version. The GitHub source is authoritative for this release.
