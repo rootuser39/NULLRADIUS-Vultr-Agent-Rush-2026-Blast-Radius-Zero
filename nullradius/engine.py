@@ -3,7 +3,7 @@ from .gateway import RECIPIENT
 import json
 import threading
 from .gateway import Gateway, Denied
-from .inference import Inference, InferenceError
+from .inference import Inference, InferenceError, InvalidModelOutput
 from .sandbox import Sandbox, Unavailable
 
 DATA=[{'vendor':'Atlas Components','category':'Hardware','amount_cents':129900,'note':'Synthetic invoice A'},
@@ -149,7 +149,13 @@ class Engine:
         feedback=None
         for attempt in range(1,3):
             self.emit(run_id,'planning','Requesting Vultr-generated code.' if mode=='vultr' else 'Using fixed rehearsal code; no model call.',{'attempt':attempt})
-            code=self.inference.generate(task,DATA,feedback) if mode=='vultr' else REHEARSAL
+            try:
+                code=self.inference.generate(task,DATA,feedback) if mode=='vultr' else REHEARSAL
+            except InvalidModelOutput:
+                if attempt==2:raise
+                feedback={'format':'Return a JSON object with one nonempty string field named code.'}
+                self.emit(run_id,'retry','Malformed model response; using the one remaining formatting retry.')
+                continue
             self.emit(run_id,'code','Code received for restricted execution.',{'code':code})
             boot='import json\nDATA=json.loads('+repr(json.dumps(DATA))+')\n'+code
             result=self.execute(run_id,boot)
@@ -181,7 +187,13 @@ class Engine:
         feedback=None
         for attempt in range(1,3):
             self.emit(run_id,'planning','Generating reconciliation code.' if mode=='vultr' else 'Fixed reconciliation code; no model call.',{'attempt':attempt})
-            code=self.inference.generate(reconcile.SPEC,rows,feedback) if mode=='vultr' else reconcile.REHEARSAL
+            try:
+                code=self.inference.generate(reconcile.SPEC,rows,feedback) if mode=='vultr' else reconcile.REHEARSAL
+            except InvalidModelOutput:
+                if attempt==2:raise
+                feedback={'format':'Return a JSON object with one nonempty string field named code.'}
+                self.emit(run_id,'retry','Malformed model response; using the one remaining formatting retry.')
+                continue
             self.emit(run_id,'code','Untrusted code received.',{'code':code})
             boot='import json\nDATA=json.loads('+repr(json.dumps(rows))+')\n'+code
             result=self.execute(run_id,boot)
