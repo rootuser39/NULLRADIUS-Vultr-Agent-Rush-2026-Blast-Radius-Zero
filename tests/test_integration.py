@@ -21,6 +21,7 @@ class DockerIntegration(unittest.TestCase):
     def execute(self,code):
         result=self.runner.run(code)
         self.assertTrue(result.cleanup,'Container must be removed')
+        self.assertNotEqual(result.exit_code,128,result.to_dict())
         self.assertEqual(self.runner.command(['ps','-aq','--filter','name=^/'+result.container+'$']).stdout.strip(),'')
         return result
     def test_invoice_and_writable_tmp(self):

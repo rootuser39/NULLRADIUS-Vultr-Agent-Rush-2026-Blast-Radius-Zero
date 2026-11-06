@@ -28,6 +28,7 @@ class Result:
     cleanup: bool = False
     duration_ms: int = 0
     container: str = ''
+    runtime_error: str = ''
 
     def to_dict(self):
         return asdict(self)
@@ -124,6 +125,7 @@ class Sandbox:
                 self.command(['kill',name],check=False)
                 state=json.loads(self.command(['inspect','--format','{{json .State}}',name]).stdout)
             result.exit_code=state.get('ExitCode')
+            result.runtime_error=state.get('Error','')
             result.oom_killed=bool(state.get('OOMKilled'))
         finally:
             selector.close()
