@@ -14,7 +14,7 @@ Autonomous execution · Independent enforcement · Explicit authority
 [![Experimental stage](assets/badge-stage.svg)](docs/PROGRESS.md)
 [![Interactive local demo](assets/badge-console.svg)](ui/)
 
-[**Run tonight →**](docs/RUN_TONIGHT.md) &nbsp; · &nbsp; [Threat model](docs/THREAT_MODEL.md) &nbsp; · &nbsp; [Demo script](docs/DEMO_SCRIPT.md) &nbsp; · &nbsp; [Validation](docs/VALIDATION.md)
+[**Run tonight →**](docs/RUN_TONIGHT.md) &nbsp; · &nbsp; [Hackathon submission](docs/SUBMISSION.md) &nbsp; · &nbsp; [Threat model](docs/THREAT_MODEL.md) &nbsp; · &nbsp; [Demo script](docs/DEMO_SCRIPT.md) &nbsp; · &nbsp; [Validation](docs/VALIDATION.md)
 
 </div>
 
