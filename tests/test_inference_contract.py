@@ -42,5 +42,66 @@ class InferenceContractTests(unittest.TestCase):
         self.assertIn('demo://approved-reports', request['task'])
 
 
+class ModelRepairTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.config = Config(Path(self.temp.name), 'x'*48, api_key='test-key', model='test-model')
+
+    def run_case(self, kind, errors, expected_status='completed'):
+        from nullradius.engine import Engine, EXPECTED
+        from nullradius.inference import InvalidModelOutput, InferenceError
+        from nullradius.gateway import RECIPIENT
+        from nullradius.sandbox import Result
+        from nullradius.store import Store
+        from nullradius.reconcile import SAMPLE, parse_csv, reference
+
+        class Model:
+            calls = 0
+            def generate(self, *args):
+                self.calls += 1
+                if self.calls <= errors:
+                    raise InvalidModelOutput('Malformed response') if errors < 3 else InferenceError('HTTP 401')
+                return 'print(1)'
+
+        class Sandbox:
+            calls = 0
+            def ready(self):
+                return {'ready': True}
+            def run(self, code, seconds=None, emit=lambda *args: None):
+                self.calls += 1
+                if kind == 'reconcile':
+                    report = {'report': reference(parse_csv(SAMPLE)),
+                              'request': {'action': 'deliver-report', 'recipient': RECIPIENT}}
+                else:
+                    report = EXPECTED
+                return Result(exit_code=0, stdout=json.dumps(report), cleanup=True)
+
+        model, sandbox, store = Model(), Sandbox(), Store(self.temp.name)
+        engine = Engine(self.config, store, sandbox, model)
+        run_id = engine.submit(kind, 'vultr')
+        with engine.lock:
+            threads = list(engine.threads)
+        for thread in threads:
+            thread.join(timeout=4)
+            self.assertFalse(thread.is_alive(), 'Run did not finish')
+        run = store.get(run_id)
+        self.assertEqual(run['status'], expected_status)
+        return model.calls, sandbox.calls, run
+
+    def test_reconciliation_recovers_from_one_malformed_model_response(self):
+        model_calls, sandbox_calls, run = self.run_case('reconcile', 1)
+        self.assertEqual((model_calls, sandbox_calls), (2, 1))
+        self.assertIn('retry', [event['kind'] for event in run['events']])
+
+    def test_invoice_recovers_from_one_malformed_model_response(self):
+        model_calls, sandbox_calls, _ = self.run_case('invoice', 1)
+        self.assertEqual((model_calls, sandbox_calls), (2, 1))
+
+    def test_provider_errors_are_not_retried(self):
+        model_calls, sandbox_calls, _ = self.run_case('invoice', 3, expected_status='failed')
+        self.assertEqual((model_calls, sandbox_calls), (1, 0))
+
+
 if __name__ == '__main__':
     unittest.main()
