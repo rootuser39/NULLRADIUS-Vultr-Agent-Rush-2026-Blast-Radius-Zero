@@ -13,6 +13,10 @@ Updated 6 November 2026. This supersedes the old VM deployment status below.
 - Live UI with INVARIANT identity, run inspection, approval and export.
 - Fresh Ubuntu setup, service, proxy template, tests and CI workflow.
 
+## Validation
+
+37 unit/HTTP tests and eight real Docker integration tests passed. The complete rehearsal, approved delivery and journal verification passed in GitHub Actions. Browser controls were separately exercised with a synthetic runner. See VALIDATION.md for evidence and limits.
+
 ## Still requires owner environment
 
 - Provision the replacement Vultr VM; the previous VM was destroyed.
