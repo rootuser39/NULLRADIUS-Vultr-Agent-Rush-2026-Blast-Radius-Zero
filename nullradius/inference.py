@@ -22,6 +22,10 @@ Limits: 128 MB memory, 0.5 CPU, 12 seconds, 32 KB captured output.
 class InferenceError(RuntimeError):
     pass
 
+class InvalidModelOutput(InferenceError):
+    """Model returned text that could not be parsed as executable-code JSON."""
+    pass
+
 class Inference:
     def __init__(self,config):
         self.config=config
@@ -64,4 +68,4 @@ class Inference:
                 raise ValueError()
             return code
         except (KeyError,IndexError,TypeError,ValueError):
-            raise InferenceError('Model did not return a valid JSON code object. Try a different chat model.') from None
+            raise InvalidModelOutput('Model did not return a valid JSON code object. Try a different chat model.') from None
