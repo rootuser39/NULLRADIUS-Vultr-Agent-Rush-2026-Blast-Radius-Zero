@@ -112,6 +112,12 @@ class Sandbox:
                 if result.output_limited:
                     break
             if result.timed_out or result.output_limited:
+                # Detach the client before stopping the workload: a full stdout
+                # pipe can otherwise hold Docker's attach stream open during kill.
+                process.kill()
+                process.wait(timeout=3)
+                for pipe in (process.stdout,process.stderr):
+                    pipe.close()
                 self.command(['kill',name],check=False)
                 emit('limit','Execution stopped by controller.',{'timeout':result.timed_out,'output_limit':result.output_limited})
             try:
